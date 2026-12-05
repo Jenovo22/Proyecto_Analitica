@@ -1,0 +1,131 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Pruebas de navegador</title>
+<body><h1>Pruebas de navegador</h1><pre id="result">EN CURSO</pre><iframe id="app" src="../index.html" title="Plataforma bajo prueba"></iframe>
+<script>
+document.getElementById('app').onload = () => {
+  const result=document.getElementById('result');
+  try {
+    const w=document.getElementById('app').contentWindow, d=w.document, get=id=>d.getElementById(id);
+    const assert=(condition,message)=>{if(!condition)throw new Error(message);};
+    assert(w.AnalyticsLab,'La aplicación no se inició');
+    assert(w.AnalyticsLab.h21(0).fecha_futura===w.PLATFORM_DATA.raw.base_colombia_normalizada.rows[21].fecha,'Fecha h21 incorrecta');
+    const a=Number(w.PLATFORM_DATA.raw.base_colombia_normalizada.rows[0].precio_oro), b=Number(w.PLATFORM_DATA.raw.base_colombia_normalizada.rows[21].precio_oro);
+    assert(Math.abs(w.AnalyticsLab.h21(0).retorno-Math.log(b/a))<1e-12,'Retorno h21 incorrecto');
+    assert(w.AnalyticsLab.h21(9282)===null,'Última fila no debe tener futuro');
+    assert(w.AnalyticsLab.distribution.reduce((a,x)=>a+x.filas,0)===9262,'Distribución incorrecta');
+    assert(w.AnalyticsLab.distribution.map(x=>x.filas).join(',')==='3509,2856,2897','Conteos de clase incorrectos');
+    get('search').value='2000-01-01';get('search').dispatchEvent(new Event('input',{bubbles:true}));
+    assert(get('metadata').textContent.includes('1 coinciden'),'Búsqueda no filtra');
+    get('filter-col').value='trm';get('filter-col').dispatchEvent(new Event('input',{bubbles:true}));
+    assert(get('metadata').textContent.includes('0 coinciden'),'Filtro por columna no responde');
+    get('filter-col').value='Todas';get('filter-col').dispatchEvent(new Event('input',{bubbles:true}));
+    get('search').value='';get('search').dispatchEvent(new Event('input',{bubbles:true}));
+    get('data-next').click();assert(get('data-page').textContent.includes('Página 2'),'Paginación no responde');
+    const input=(el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));};
+    input(get('dataset'),'dutch_disease');get('dataset').dispatchEvent(new Event('change',{bubbles:true}));
+    input(get('data-var'),'dd_clasificacion');
+    const annualRows=w.PLATFORM_DATA.raw.dutch_disease.rows;
+    const expectedCounts=new Map();for(const row of annualRows)expectedCounts.set(row.dd_clasificacion,(expectedCounts.get(row.dd_clasificacion)||0)+1);
+    let chartBars=[...get('data-chart').querySelectorAll('rect.category-bar')];
+    assert(chartBars.length===expectedCounts.size,'Número de barras categóricas incorrecto');
+    for(const [label,count] of expectedCounts) assert(chartBars.some(bar=>bar.getAttribute('aria-label')===`${label}: ${count} filas`),`Conteo categórico incorrecto: ${label}`);
+    assert(get('category-table').textContent.includes('Indicios parciales'),'Tabla categórica ausente');
+    chartBars[0].dispatchEvent(new Event('focus'));assert(get('data-chart').querySelector('.tooltip').textContent.includes('filas'),'Barra sin información accesible al foco');
+    get('add-filter').click();get('add-filter').click();
+    const conditions=get('column-filters').querySelectorAll('.column-filter');
+    input(conditions[0].querySelector('.condition-column'),'dd_clasificacion');input(conditions[0].querySelector('.condition-op'),'equals');input(conditions[0].querySelector('.condition-value'),'Indicios parciales');
+    input(conditions[1].querySelector('.condition-column'),'year');input(conditions[1].querySelector('.condition-op'),'gte');input(conditions[1].querySelector('.condition-value'),'2010');
+    const matching=annualRows.filter(r=>r.dd_clasificacion==='Indicios parciales'&&Number(r.year)>=2010);
+    assert(get('metadata').textContent.includes(`${matching.length} coinciden`),'Combinación Y incorrecta');
+    chartBars=[...get('data-chart').querySelectorAll('rect.category-bar')];
+    assert(chartBars.length===1&&chartBars[0].getAttribute('aria-label')===`Indicios parciales: ${matching.length} filas`,'Gráfico no responde a filtros combinados');
+    get('add-filter').click();const third=get('column-filters').querySelectorAll('.column-filter')[2];
+    input(third.querySelector('.condition-column'),'year');input(third.querySelector('.condition-op'),'lte');input(third.querySelector('.condition-value'),'2015');
+    const bounded=matching.filter(r=>Number(r.year)<=2015);
+    assert(get('metadata').textContent.includes(`${bounded.length} coinciden`),'Rango numérico combinado incorrecto');
+    input(get('filter-col'),'year');input(get('search'),'2012');
+    assert(get('metadata').textContent.includes(`${bounded.filter(r=>r.year.includes('2012')).length} coinciden`),'Búsqueda global no se combina con condiciones');
+    input(get('search'),'');input(get('filter-col'),'Todas');third.querySelector('button').click();
+    input(conditions[1].querySelector('.condition-value'),'no numérico');assert(get('metadata').textContent.includes('0 coinciden'),'Operando numérico inválido debe excluir filas');
+    input(conditions[1].querySelector('.condition-value'),'');assert(get('metadata').textContent.includes(`${expectedCounts.get('Indicios parciales')} coinciden`),'Condición sin valor debe ignorarse');
+    conditions[0].querySelector('button').click();input(conditions[1].querySelector('.condition-column'),'dd_lag1_dd_score');input(conditions[1].querySelector('.condition-op'),'empty');
+    assert(get('metadata').textContent.includes(`${annualRows.filter(r=>!r.dd_lag1_dd_score.trim()).length} coinciden`),'Filtro de vacíos incorrecto');
+    input(get('data-var'),'dd_lag1_dd_score');input(get('data-mode'),'category');
+    assert(get('category-table').textContent.includes('Sin dato (vacío)'),'Faltantes no se muestran como categoría');
+    input(get('dataset'),'base_colombia_normalizada');get('dataset').dispatchEvent(new Event('change',{bubbles:true}));
+    assert(get('column-filters').children.length===0,'Condiciones antiguas persisten al cambiar de base');
+    input(get('data-var'),'fecha');
+    chartBars=[...get('data-chart').querySelectorAll('rect.category-bar')];
+    assert(chartBars.length===21&&get('category-table').textContent.includes('Otras categorías (agregado)'),'Agregado de alta cardinalidad incorrecto');
+    const represented=chartBars.reduce((sum,bar)=>sum+Number(bar.getAttribute('aria-label').match(/: (\d+) filas$/)[1]),0);
+    assert(represented===w.PLATFORM_DATA.raw.base_colombia_normalizada.rows.length,'El agregado perdió filas');
+    const before=get('series-stats').textContent;get('transform').value='Diferencia 1';get('transform').dispatchEvent(new Event('input',{bubbles:true}));
+    assert(get('series-stats').textContent!==before,'Transformación no responde');
+    assert(get('umap-chart').querySelectorAll('circle').length===w.PLATFORM_DATA.regimes.rows.length,'Nube ABS incompleta');
+    assert(get('umap-detail').textContent.includes('ABS'), 'Vista ABS ausente');
+    get('reg-type').value='chg';get('reg-type').dispatchEvent(new Event('change',{bubbles:true}));
+    assert(get('umap-detail').textContent.includes('CHG'), 'Vista CHG ausente');
+    assert(get('reg-detail').textContent.includes('diferencia real'),'Cambio de perfil no responde');
+    const base=w.PLATFORM_DATA.raw.base_colombia_normalizada.rows, regs=w.PLATFORM_DATA.regimes.rows, dd=w.PLATFORM_DATA.raw.dutch_disease.rows;
+    const num=x=>x==null||x===''?null:Number(x), values=(i,col)=>{
+      if(i<0)return null;
+      if(col==='tipm_change_30'){if(i<30)return null;return num(base[i].tipm)-num(base[i-30].tipm);}
+      return num(dd.find(row=>row.year===base[i].fecha.slice(0,4))?.dd_lag1_dd_score);
+    };
+    for(const col of ['tipm_change_30','dd_lag1_dd_score']){
+      get('reg-var').value=col;get('reg-var').dispatchEvent(new Event('change',{bubbles:true}));
+      const changes=base.map((row,i)=>{const x=values(i,col),y=values(i-21,col);return regs[i].cluster_chg==='0'&&x!==null&&y!==null?x-y:null;}).filter(x=>x!==null);
+      const mean=changes.reduce((a,b)=>a+b,0)/changes.length;
+      const format=x=>x.toLocaleString('es-CO',{maximumFractionDigits:4});
+      assert(get('reg-detail').textContent.includes(format(changes.length)+' valores observados, media '+format(mean)),`Perfil renderizado incorrecto: ${col}`);
+      assert(Math.abs(w.AnalyticsLab.changeValue(9000,col)-(values(9000,col)-values(8979,col)))<1e-12,`Diferencia derivada incorrecta: ${col}`);
+    }
+    assert(get('umap-chart').querySelectorAll('circle').length===regs.length,'La nube no contiene todos los puntos');
+    const point=get('umap-chart').querySelectorAll('circle')[50];point.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    assert(get('umap-detail').textContent.includes(regs[50].fecha),'Selección UMAP no responde');
+    assert(get('umap-detail').textContent.includes('cambio_t_21'),'Faltan entradas del punto');
+    get('umap-date').value=regs[200].fecha;get('umap-date').dispatchEvent(new Event('change',{bubbles:true}));
+    assert(get('umap-detail').textContent.includes(regs[200].fecha),'Selección accesible por fecha no responde');
+    const change=(el,value)=>{el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));};
+    change(get('umap-from'),regs[100].fecha);change(get('umap-to'),regs[129].fecha);
+    assert(get('umap-chart').querySelectorAll('circle').length===30,'Acotación temporal UMAP incorrecta');
+    assert(get('profile-compare').querySelectorAll('tbody tr').length===7,'Comparación de perfiles incompleta');
+    change(get('kmeans-step'),'3 · Recalcular medias');assert(get('kmeans-demo').textContent.includes('1,5')&&get('kmeans-demo').textContent.includes('8,5'),'Simulación conceptual incorrecta');
+    const crossExpected=mode=>{const expected=new Map();for(const row of base){const p=w.PLATFORM_DATA.raw.presidential_periods.rows.find(p=>row.fecha>=p.inicio&&row.fecha<=p.fin)?.periodo_presidencial||'Sin período';const year=dd.find(x=>x.year===row.fecha.slice(0,4));const c=year?.[mode]||'Sin dato',key=JSON.stringify([p,c]);expected.set(key,(expected.get(key)||0)+1);}return expected;};
+    for(const [choice,key] of [['Contemporáneo','dd_clasificacion'],['Rezagado un año','dd_lag1_dd_clasificacion']]){
+      change(get('cross-lag'),choice);const expected=crossExpected(key),trs=[...get('cross-long').querySelectorAll('tbody tr')];
+      assert(trs.length===expected.size,'Número de categorías cruzadas incorrecto');
+      for(const tr of trs){const cells=tr.querySelectorAll('td');assert(Number(cells[2].textContent)===expected.get(JSON.stringify([cells[0].textContent,cells[1].textContent])),'Conteo cruzado incorrecto');}
+      const sum=[...get('cross-matrix').querySelectorAll('tbody tr')].reduce((s,tr)=>s+Number(tr.lastElementChild.textContent),0);assert(sum===base.length,'Totales de matriz cruzada incorrectos');
+    }
+    const firstResult=w.PLATFORM_DATA.results.rows[0];change(get('result-kind'),'Bloques');
+    for(const [id,key] of [['model-filter','model'],['model-features','feature_set'],['model-window','train_window_years'],['model-weight','weight_strategy'],['model-block','block_id']])change(get(id),firstResult[key]);
+    const compared=w.PLATFORM_DATA.results.rows.filter(r=>['model','feature_set','train_window_years','weight_strategy','block_id'].every(k=>r[k]===firstResult[k]));
+    assert(get('model-table').querySelectorAll('tbody tr').length===compared.length,'Filtros de modelos incorrectos');
+    change(get('result-kind'),'Resumen');assert(get('model-block').disabled,'Bloque no disponible en resumen debe deshabilitarse');
+    change(get('walk-block'),'1');const block=w.PRESENTATION_DATA.blocks.find(r=>r.block_id==='1'),dates=w.PRESENTATION_DATA.predictions.filter(r=>r.block_id==='1').map(r=>r.fecha).sort();
+    for(const value of [block.test_start,block.test_end,dates[0],dates.at(-1)])assert(get('walk-detail').textContent.includes(value),'Fechas de bloque no coinciden');
+    assert(w.AnalyticsLab.csvText(['a','b'],[{a:'x,"y"',b:'línea\n2'}])==='\ufeff"a","b"\r\n"x,""y""","línea\n2"\r\n','Serialización CSV incorrecta');
+    const make=w.URL.createObjectURL,revoke=w.URL.revokeObjectURL,click=w.HTMLAnchorElement.prototype.click;let saved='';
+    w.URL.createObjectURL=blob=>{assert(blob.size>0,'CSV vacío');return 'blob:prueba-local';};w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){saved=this.download;};
+    get('export-model').click();assert(saved==='modelos_filtrados.csv','Exportación de modelos no se activa');get('export-data').click();assert(saved==='bases_filtradas.csv','Exportación de bases no se activa');
+    w.URL.createObjectURL=make;w.URL.revokeObjectURL=revoke;w.HTMLAnchorElement.prototype.click=click;
+    for(let i=0;i<21;i++)get('feature-next').click();
+    assert(get('feature-page').textContent.includes('Página 22 de 22'),'Última página del catálogo inaccesible');
+    assert(get('feature-table').textContent.includes(w.PLATFORM_DATA.features.rows[2199].feature),'Falta última característica');
+    get('pred-row').value='1';get('pred-row').dispatchEvent(new Event('change',{bubbles:true}));
+    assert(get('pred-detail').textContent.includes(w.PRESENTATION_DATA.predictions[1].fecha),'Predicción no responde');
+    assert(get('pred-detail').textContent.includes(w.PLATFORM_DATA.magnitude.rows[1].pred_return_direct),'Magnitud no procede de su fuente');
+    assert(get('prob-chart').querySelectorAll('polyline').length===2&&get('mag-chart').querySelectorAll('polyline').length===2,'Faltan gráficas');
+    const format=x=>Number(x).toLocaleString('es-CO',{maximumFractionDigits:4});
+    assert(get('prob-chart').querySelector('.point').getAttribute('aria-label').includes(format(w.PRESENTATION_DATA.predictions[1].proba_up)),'Probabilidad del gráfico incorrecta');
+    assert(get('mag-chart').querySelector('.threshold-point').getAttribute('aria-label').includes(format(w.PLATFORM_DATA.magnitude.rows[1].pred_return_direct)),'Magnitud del gráfico incorrecta');
+    assert(d.querySelector('nav a[href="#clusters"]')&&get('clusters'),'Navegación incompleta');
+    d.querySelector('nav a[href="#clusters"]').click();assert(w.location.hash==='#clusters','Navegación por ancla falló');
+    assert(d.documentElement.lang==='es','Idioma no declarado');
+    for(const control of d.querySelectorAll('input,select')) assert(control.closest('label')||control.labels?.length,`Control sin etiqueta: ${control.id}`);
+    for(const link of d.querySelectorAll('script[src],link[href],a[href]')){const ref=link.getAttribute('src')||link.getAttribute('href');assert(!ref.startsWith('../')&&!/^https?:/i.test(ref),`Recurso no autónomo: ${ref}`);}
+    get('umap-date').focus();assert(d.activeElement===get('umap-date'),'Control de fecha no accesible por foco');
+    result.textContent='OK: fuentes, modelos, bloques, cruce presidencial, perfiles, simulación, acotación, CSV y pruebas anteriores';
+  } catch(e) { result.textContent='ERROR: '+e.stack; }
+};
+</script></body></html>
