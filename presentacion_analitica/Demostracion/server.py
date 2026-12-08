@@ -1,4 +1,4 @@
-"""Local-only CSV inference server for the repository's trusted model bundle."""
+"""Local/container CSV inference server for the repository's trusted model bundle."""
 
 from __future__ import annotations
 
@@ -6,8 +6,11 @@ import csv
 import io
 import json
 import math
+import os
+import subprocess
+import sys
 import warnings
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
@@ -18,15 +21,29 @@ BUNDLE_PATH = ROOT / "models/best_model_bundle.joblib"
 PAGE_PATH = HERE / "index.html"
 FIXED_FILES = {
     "/historical-data": (HERE / "historical_raw_regimes.csv", "text/csv; charset=utf-8"),
+    "/historical_raw_regimes.csv": (HERE / "historical_raw_regimes.csv", "text/csv; charset=utf-8"),
     "/demo-summary.json": (HERE / "historical_demo_summary.json", "application/json; charset=utf-8"),
+    "/historical_demo_summary.json": (HERE / "historical_demo_summary.json", "application/json; charset=utf-8"),
     "/demo-preview.json": (HERE / "historical_demo_preview.json", "application/json; charset=utf-8"),
+    "/historical_demo_preview.json": (HERE / "historical_demo_preview.json", "application/json; charset=utf-8"),
+    "/historical_demo_data.js": (HERE / "historical_demo_data.js", "text/javascript; charset=utf-8"),
     "/demo-results.csv": (HERE / "historical_demo_predictions.csv", "text/csv; charset=utf-8"),
+    "/historical_demo_predictions.csv": (HERE / "historical_demo_predictions.csv", "text/csv; charset=utf-8"),
     "/sample-input.csv": (HERE / "compatible_input_sample.csv", "text/csv; charset=utf-8"),
+    "/compatible_input_sample.csv": (HERE / "compatible_input_sample.csv", "text/csv; charset=utf-8"),
     "/feature-matrix.csv.gz": (HERE / "historical_validation_feature_matrix.csv.gz", "application/gzip"),
+    "/historical_validation_feature_matrix.csv.gz": (HERE / "historical_validation_feature_matrix.csv.gz", "application/gzip"),
+    "/out_of_sample_input.csv": (HERE / "out_of_sample_input.csv", "text/csv; charset=utf-8"),
+    "/out_of_sample_results.json": (HERE / "out_of_sample_results.json", "application/json; charset=utf-8"),
+    "/out_of_sample_results.js": (HERE / "out_of_sample_results.js", "text/javascript; charset=utf-8"),
+    "/model_browser.json": (HERE / "model_browser.json", "application/json; charset=utf-8"),
+    "/model_browser.js": (HERE / "model_browser.js", "text/javascript; charset=utf-8"),
+    "/browser_inference.js": (HERE / "browser_inference.js", "text/javascript; charset=utf-8"),
 }
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_ROWS = 5000
 PRICE_COLUMN = "precio_oro"
+_BUNDLE_CACHE: dict | None = None
 
 
 def expected_features(schema_path: Path = SCHEMA_PATH) -> list[str]:
@@ -108,12 +125,12 @@ def parse_feature_csv(content: bytes, features: list[str]) -> list[list[float]]:
     return parse_upload_csv(content, features)[0]
 
 
-def infer(rows: list[list[float]], features: list[str], initial_prices: list[float | None] | None = None, row_indices: list[int] | None = None) -> list[dict[str, object]]:
+def _load_bundle_once() -> dict:
+    global _BUNDLE_CACHE
+    if _BUNDLE_CACHE is not None:
+        return _BUNDLE_CACHE
     # joblib is pickle-based: only load the fixed repository artifact, never user input.
     import joblib
-    import numpy as np
-    import pandas as pd
-
     from sklearn.exceptions import InconsistentVersionWarning
 
     with warnings.catch_warnings(record=True) as captured:
@@ -123,12 +140,20 @@ def infer(rows: list[list[float]], features: list[str], initial_prices: list[flo
     if version_warnings:
         details = "; ".join(str(w.message) for w in version_warnings)
         raise RuntimeError(f"Bundle sklearn incompatible; inferencia abortada: {details}")
+    _BUNDLE_CACHE = bundle
+    return bundle
+
+
+def infer(rows: list[list[float]], features: list[str], initial_prices: list[float | None] | None = None, row_indices: list[int] | None = None) -> list[dict[str, object]]:
+    import pandas as pd
+    from sklearn.utils.validation import check_is_fitted
+
+    bundle = _load_bundle_once()
     if not isinstance(bundle, dict) or bundle.get("features") != features:
         raise RuntimeError("El esquema del bundle local no coincide exactamente con el catálogo (2200 features).")
     model, imputer = bundle.get("model"), bundle.get("imputer")
     if model is None or imputer is None:
         raise RuntimeError("El bundle no contiene model e imputer utilizables.")
-    from sklearn.utils.validation import check_is_fitted
 
     try:
         check_is_fitted(model)
@@ -191,7 +216,7 @@ def compare_predictions(predicted: list[int], probabilities: list[float], refere
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HistoricalDemo/1.0"
+    server_version = "HistoricalDemo/1.1"
 
     def _send(self, status: int, payload: bytes, content_type: str) -> None:
         self.send_response(status)
@@ -203,23 +228,47 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_GET(self) -> None:
-        if self.path in FIXED_FILES:
-            data_path, content_type = FIXED_FILES[self.path]
+        route = self.path.split("?", 1)[0]
+        if route == "/health":
+            self._send(200, b'{"status":"ok","engine":"python-sklearn-live"}', "application/json; charset=utf-8")
+            return
+        if route in FIXED_FILES:
+            data_path, content_type = FIXED_FILES[route]
             if not data_path.is_file():
-                self._send(404, b"Recurso historico no disponible", "text/plain; charset=utf-8")
+                self._send(404, b"Recurso no disponible", "text/plain; charset=utf-8")
                 return
             self._send(200, data_path.read_bytes(), content_type)
             return
-        if self.path == "/app.js":
+        if route == "/app.js":
             self._send(200, (HERE / "app.js").read_bytes(), "text/javascript; charset=utf-8")
             return
-        if self.path != "/":
+        if route not in ("/", "/index.html"):
             self._send(404, b"Not found", "text/plain; charset=utf-8")
             return
         self._send(200, PAGE_PATH.read_bytes(), "text/html; charset=utf-8")
 
     def do_POST(self) -> None:
-        if self.path != "/predict":
+        route = self.path.split("?", 1)[0]
+        if route == "/fetch-live":
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(HERE / "fetch_live_out_of_sample.py")],
+                    cwd=str(ROOT),
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    check=False,
+                )
+                if proc.returncode != 0:
+                    msg = (proc.stderr or proc.stdout or "Error ejecutando descarga en vivo.").strip()[-400:]
+                    self._send(502, json.dumps({"error": msg}, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+                    return
+                results_path = HERE / "out_of_sample_results.json"
+                self._send(200, results_path.read_bytes(), "application/json; charset=utf-8")
+            except Exception as exc:
+                self._send(502, json.dumps({"error": str(exc)}, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+            return
+        if route != "/predict":
             self._send(404, b'{"error":"Ruta no encontrada."}', "application/json; charset=utf-8")
             return
         if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "text/csv":
@@ -234,19 +283,21 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Carga incompleta.")
             features = expected_features()
             rows, prices, row_indices = parse_upload_csv(payload, features)
-            result = {"rows": infer(rows, features, prices, row_indices), "count": len(rows)}
+            result = {"rows": infer(rows, features, prices, row_indices), "count": len(rows), "engine": "python-sklearn-live"}
             self._send(200, json.dumps(result, allow_nan=False).encode(), "application/json; charset=utf-8")
         except (ValueError, OSError, RuntimeError, ImportError) as exc:
             self._send(400, json.dumps({"error": str(exc)}, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
     def log_message(self, fmt: str, *args: object) -> None:
-        # Keep the local demo's logs free of request bodies and user data.
+        # Keep logs free of request bodies and user data.
         super().log_message(fmt, *args)
 
 
 def main() -> None:
-    server = HTTPServer(("127.0.0.1", 8765), Handler)
-    print("Demostración local en http://127.0.0.1:8765 (solo loopback). Ctrl+C para salir.")
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8765"))
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"Demostración en vivo en http://{host}:{port} . Ctrl+C para salir.")
     server.serve_forever()
 
 
