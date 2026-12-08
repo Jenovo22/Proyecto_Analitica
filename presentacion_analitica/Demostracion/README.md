@@ -1,82 +1,89 @@
-# Demostración histórica local
+# Demostración en vivo y evaluación fuera de muestra (Oro h21)
 
-## Resultado
+Esta carpeta permite ejecutar la demostración del modelo `models/best_model_bundle.joblib` (`HistGradientBoostingClassifier`, 300 árboles, 18.300 nodos, 2.200 features) **en cualquier momento y desde cualquier navegador**, tanto **sin servidor** (en GitHub Pages o abriendo `index.html` con `file://`) como **con backend Python** (local o en la nube vía Docker).
 
-Se reconstruyeron las 2.200 features históricas en orden exacto y se ejecutaron `predict` y `predict_proba` del bundle local sobre **9.283 filas** del corpus disponible (2000-01-01–2025-05-31). No hubo `fit`, entrenamiento ni refit de UMAP/KMeans. La matriz comprimida que se distribuye tiene las **1.826 filas** que coinciden con fechas de la referencia walk-forward; la salida de predicciones cubre las 9.283 fechas.
+---
 
-## Bundle, esquema y versiones
+## 1. Estructura de la interfaz ([`index.html`](index.html))
 
-Se cargó solamente `models/best_model_bundle.joblib`, ruta fija de este repositorio. El bundle contiene `model`, `imputer`, `features`, `config`, `mean_threshold`, `regime_version`, `regime_design` y `created_at`. El estimador ajustado es `HistGradientBoostingClassifier`, clases `[0, 1]`, `n_features_in_=2200`; el transformador guardado es `SimpleImputer`, también ajustado con `n_features_in_=2200`.
+1. **Prueba en vivo del modelo (tarjeta principal):**
+   - Permite descargar muestras compatibles listas para probar ([`out_of_sample_input.csv`](out_of_sample_input.csv) de 2026 con 120 filas y [`compatible_input_sample.csv`](compatible_input_sample.csv) de 2020 con 50 filas), seleccionar un CSV compatible manualmente y ejecutar inferencia.
+   - Muestra tarjetas KPI resumen (filas evaluadas, predicciones `Sube`, predicciones `No sube` y `P(sube)` media) y la tabla fila a fila con pastillas visuales `Sube` / `No sube`.
+   - Detecta automáticamente el motor activo: si el backend Python responde en `/health`, corre sobre `scikit-learn`; de lo contrario, usa el motor JavaScript exacto en el navegador (`browser_inference.js` + `model_browser.js`).
+2. **Evaluación fuera de muestra (`2025-06-01` en adelante):**
+   - Muestra cobertura de features, tabla comparativa frente a `precio_oro` mensual escalonado y frente a `GC=F` diario real a `t+21`, y vista previa de las últimas 40 jornadas bursátiles (también en `file://` vía [`out_of_sample_results.js`](out_of_sample_results.js)).
+   - Con el backend Python activo habilita el botón **Actualizar datos de mercado en vivo** (`POST /fetch-live`).
+3. **Referencia histórica precargada:**
+   - Muestra resumen y 50 filas de comparación histórica (también en `file://` vía [`historical_demo_data.js`](historical_demo_data.js)), junto con las descargas de predicciones, matriz y fuentes crudas.
 
-| Comprobación | Resultado |
-|---|---|
-| Entorno aislado de esta prueba | Python 3.12.3; los 10 paquetes están fijados en [`requirements.txt`](requirements.txt) |
-| Advertencias sklearn durante la carga | Ninguna |
-| `bundle['features']` vs catálogo `best_model_features.csv` | 2200 nombres únicos, igualdad exacta de lista y orden |
-| `imputer.feature_names_in_` vs `bundle['features']` | Igualdad exacta |
-| Filas/columnas con salida de probabilidades | 9.283 × 2 |
-| Valores faltantes antes del imputer | 1.003.020 celdas; procesadas con el imputer guardado |
+---
 
-La carga de `joblib` usa pickle y puede ejecutar código. Solo se confía en el bundle fijo local; la API no admite bundles subidos. El archivo `historical_demo_summary.json` incluye versión, fecha de ejecución y hashes SHA-256 de las fuentes y del bundle usados.
+## 2. Evaluación real fuera de muestra (`2025-06-01` en adelante)
 
-Las versiones de `requirements.txt` se capturaron del entorno que permitió cargar este bundle durante esta prueba; **no** se obtuvieron de un manifiesto histórico asociado al modelo. `scikit-learn==1.6.1` conserva compatibilidad con la carga comprobada, no reconstruye necesariamente el entorno original de entrenamiento.
+El script [`fetch_live_out_of_sample.py`](fetch_live_out_of_sample.py) descarga datos reales posteriores al cierre del dataset (`2025-05-31`) desde fuentes públicas abiertas sin API key:
 
-## Reconstrucción y fuentes
+- **Yahoo Finance v8:** 15 tickers globales diarios (`GLD`, `IAU`, `SLV`, `GC=F`, `SI=F`, `CL=F`, `HG=F`, `PL=F`, `PA=F`, `DX-Y.NYB`, `^VIX`, `SPY`, `QQQ`, `^TNX`, `^IRX` = 1.932 features) más `BZ=F` (Brent), `KC=F` (Café) y `CIB` (Bancolombia).
+- **Datos Abiertos Colombia (`32sa-8pi3`):** TRM diaria oficial.
+- **BIS SDMX (`WS_CBPOL`):** `tipm` diaria (tasa de política monetaria de Colombia).
+- **OECD SDMX (`DSD_STES@DF_FINMARK` y `DSD_PRICES@DF_PRICES_ALL`):** `dtf` mensual (`IR3TIB`) e `inflacion_sin_alimentos` mensual derivada del IPC oficial DANE (`_T` y `CP01` con ponderación COICOP 01 de `15,05 %`).
+- **XM Sinergox (`servapibi.xm.com.co/hourly`):** `demanda_energetica` (`DemaReal` en GWh/día) y `precio_bolsa_nacional_energetica` (`PrecBolsNaci` promedio diario en COP/kWh).
+- **`data/raw/dutch_disease.csv`:** incluye los registros de enfermedad holandesa rezagada para 2025 y 2026.
+- **Proyector KNN congelado de regímenes:** asigna `cluster_abs` y `cluster_chg` sin reentrenar UMAP/KMeans ni el clasificador.
+- **Cobertura alcanzada:** **2.200 / 2.200 features** alimentadas en vivo (**99,67 %** de celdas no nulas antes del imputer).
 
-`rebuild_historical_features.py` implementa, sin ejecutar el pipeline entero, las transformaciones verificadas de `scripts/01_pipeline_completo.py`: features de calendario; logs, diferencias, cambios porcentuales, lags 1/5/21/63 y rolling 21/63/126; la postura monetaria y dummies; forward-fill del contexto global en el calendario Colombia; saneamiento de infinitos/extremos; y unión por fecha de los labels guardados de `umap_regimes.csv`, seguidos por sus dummies. El orden final se toma del bundle y solo se continúa si coincide con catálogo e imputer.
-
-El Dutch Disease CSV local ya incluye `dd_lag1_dd_score` y `dd_lag1_dd_clasificacion`; el builder comprobó los lags contra `shift(1)` del score/categoría original y retuvo el sentinel inicial `Sin clasificación` almacenado. No se usa el registro anual 2026 para ampliar el corpus diario. Las tres fuentes diarias (Colombia, global, regímenes) tienen las mismas 9.283 fechas únicas, sin duplicados. No se ejecutaron los scripts completos `01/02/03`.
-
-Las dummies booleanas se exportan como `0/1` para un CSV numérico; esto conserva los valores binarios que procesa el imputer y permite el contrato estricto de la API. El CSV completo de 9.283 × 2.200 features ocuparía aproximadamente 120 MB comprimido. Para mantener el recurso de intercambio razonable, `historical_validation_feature_matrix.csv.gz` contiene únicamente las 1.826 filas de fechas coincidentes con `best_predictions.csv` (2.200 features más `fecha`, 25.636.385 bytes). Se infirieron las 9.283 filas; `historical_demo_predictions.csv` guarda todas las fechas y agrega ground truth/referencia walk-forward donde coincide.
-
-## Comparación observada
-
-Las 1.826 fechas coincidentes abarcan 2020-05-01 a 2025-04-30. El bundle final fue entrenado sobre el histórico completo; por eso las métricas contra ese ground truth son **diagnósticos in-sample**, no una medición de generalización:
-
-| Diagnóstico en las fechas compartidas | Valor |
-|---|---:|
-| Acuerdo de clase `bundle.predict` vs clase walk-forward calibrada | 88,7733 % |
-| Acuerdo tras aplicar a la probabilidad del bundle el umbral walk-forward de cada fecha | 88,9376 % |
-| MAE entre P(subida) del bundle y P(subida) walk-forward | 0,164665 |
-| Máxima diferencia absoluta de probabilidades | 0,960776 |
-| Accuracy / balanced accuracy / ROC AUC del bundle vs ground truth guardado | 1,000 / 1,000 / 1,000, **in-sample; no evidencia predictiva** |
-
-El comparador walk-forward usa estimadores entrenados por bloque y umbrales calibrados; el bundle final es otro estimador, y `predict` usa su regla de clase propia. Por lo tanto, los desacuerdos son esperables y no implican por sí solos un error ni una reproducción exacta de validación. La aparente perfección contra ground truth ocurre porque la inferencia final se evaluó sobre datos usados para ajustar el bundle; no debe presentarse como rendimiento fuera de muestra.
-
-## Interfaz local
-
-El selector de archivo es manual: elegir un archivo solo confirma su nombre; la inferencia empieza únicamente al pulsar **Ejecutar inferencia local**. La API conserva exactamente las 2.200 columnas del modelo en el orden del catálogo. Se puede añadir opcionalmente `precio_oro` como última columna auxiliar, sin incorporarla al input del estimador; el valor se asocia a la misma fila y se devuelve como precio inicial informado. Si está vacío, se informa como no disponible. La fuente/diccionario no documenta unidad monetaria para ese campo, por lo que la interfaz no le asigna una.
-
-La clase se conserva de `model.predict`: class=1 se muestra como **Sube** y class=0 como **No sube**. La segunda etiqueta incluye tanto caída como igualdad; el clasificador binario no distingue esos resultados. La probabilidad de subida se presenta aparte como porcentaje y no reemplaza la clase mediante un umbral añadido. No se estima precio futuro: no hay un regresor serializado en esta demo.
-
-## Ejecutar desde un clone fresco
-
-Desde la raíz del repositorio, creá el entorno virtual dentro de la carpeta de la demo e instalá las dependencias fijadas desde PyPI:
+Para regenerar los datos fuera de muestra (`out_of_sample_input.csv`, `out_of_sample_results.json`, `out_of_sample_results.js`):
 
 ```bash
-python3.12 -m venv presentacion_analitica/Demostracion/.venv
-presentacion_analitica/Demostracion/.venv/bin/python -m pip install -r presentacion_analitica/Demostracion/requirements.txt
+presentacion_analitica/Demostracion/.venv/bin/python presentacion_analitica/Demostracion/fetch_live_out_of_sample.py
 ```
 
-Para volver a generar inferencia y resultados congelados, ejecutá primero el reconstruidor de features/inferencia. Si también querés regenerar la tabla raw de referencia (no es input del modelo), corré después su builder; ambos necesitan las fuentes locales indicadas en sus scripts. Luego iniciá el servidor:
+Resultados observados en la descarga hasta `2026-12-08` (535 días calendario / 370 jornadas bursátiles con `t+21` observado):
+- **Contra `precio_oro` mensual escalonado:** ROC-AUC `0,9410`, con umbral `0.5` accuracy `70,28%` / balanced acc `57,94%`, y con umbral walk-forward `0.3103` accuracy `74,21%` / balanced acc `63,49%`.
+- **Contra `GC=F` diario real a `t+21`:** ROC-AUC `0,5850` (todos los días) / `0,5934` (jornadas bursátiles), accuracy `~51,4–53,5%`, balanced accuracy `~51,8–53,8%`.
+
+---
+
+## 3. Cómo garantizar que cualquier usuario ejecute la demo en cualquier momento
+
+### Opción A: Cero servidor (funciona en GitHub Pages y abriendo `index.html` local)
+[`export_browser_model.py`](export_browser_model.py) exporta los 300 árboles y las 2.200 medianas exactas de `best_model_bundle.joblib` a [`model_browser.js`](model_browser.js) / [`model_browser.json`](model_browser.json) (~750 KB) y [`browser_inference.js`](browser_inference.js) ejecuta la inferencia **exacta** en JavaScript puro (diferencia máxima vs `scikit-learn`: `0.0`).
+- Cualquier persona puede abrir `presentacion_analitica/Demostracion/index.html` directamente en su navegador o alojar el repositorio en **GitHub Pages**, descargar [`out_of_sample_input.csv`](out_of_sample_input.csv) (o [`compatible_input_sample.csv`](compatible_input_sample.csv)) y correr predicciones en vivo sin instalar Python.
+
+### Opción B: Un comando local con servidor Python
+Requiere Python 3.12 (`uv` o `python3.12`) con las dependencias fijadas en [`requirements.txt`](requirements.txt) (`scikit-learn==1.6.1`, etc.). Desde la raíz del repositorio:
 
 ```bash
-presentacion_analitica/Demostracion/.venv/bin/python presentacion_analitica/Demostracion/rebuild_historical_features.py
-presentacion_analitica/Demostracion/.venv/bin/python presentacion_analitica/Demostracion/build_historical_demo.py
-presentacion_analitica/Demostracion/.venv/bin/python presentacion_analitica/Demostracion/server.py
+bash presentacion_analitica/Demostracion/run_demo.sh
 ```
 
-La reconstrucción no hace falta para servir los resultados congelados ya incluidos. Abrí `http://127.0.0.1:8765`. La página precarga un resumen histórico **congelado** de la ejecución real (no “en vivo”) y permite descargar matriz, predicciones y datos raw. También se puede descargar la muestra compatible de 50 filas y seleccionarla manualmente; contiene las 2.200 features seguidas de `precio_oro`, unido por fecha a las mismas primeras 50 filas históricas. La web **no la adjunta ni la envía automáticamente**. Ese POST sí corre en localhost el bundle real sobre las 2.200 features; excluye el auxiliar del estimador y devuelve `predict`/`predict_proba` más el precio inicial alineado.
+Luego abre `http://127.0.0.1:8765`. Con el servidor activo también funciona el botón **Actualizar datos de mercado en vivo** (`POST /fetch-live`).
 
-La API solo acepta 2.200 encabezados numéricos en el orden exacto y, opcionalmente, `precio_oro` como columna final auxiliar; máximo 10 MiB y 5.000 filas. Procesa el cuerpo en memoria, sin persistir uploads. No recibe input arbitrario de ruta ni modelo. Un CSV raw arbitrario no es transformable por este endpoint: el usuario debe seleccionar una matriz compatible preexistente en su computadora. El CSV raw histórico con regímenes guardados se identifica explícitamente como contexto, no como matriz de modelo. Servidor solo loopback, sin CORS.
+### Opción C: Despliegue 24/7 en la nube (Docker / Hugging Face Spaces / Render / Railway)
+Usa el [`Dockerfile`](Dockerfile) incluido en esta carpeta (expone `0.0.0.0:7860`, configurable por `HOST` y `PORT`):
 
-Verificación de API local con la muestra regenerada: POST real produjo HTTP 200 para 50 filas; las 50/50 predicciones y probabilidades coinciden exactamente con las salidas precomputadas y los 50/50 precios coinciden con `base_colombia_normalizada.csv` unido por las fechas de las mismas filas de la matriz. Otra carga comprobó que un precio vacío se representa como no disponible. Los tests comprueban asignación, explicación binaria y selección manual sin auto-envío.
+```bash
+docker build -f presentacion_analitica/Demostracion/Dockerfile -t oro-demo .
+docker run --rm -p 7860:7860 oro-demo
+```
 
-## Tests y limitaciones
+---
+
+## 4. Archivos principales de la carpeta
+
+- **Interfaz y motor en navegador:** [`index.html`](index.html), [`app.js`](app.js), [`browser_inference.js`](browser_inference.js), [`model_browser.js`](model_browser.js), [`model_browser.json`](model_browser.json), [`export_browser_model.py`](export_browser_model.py).
+- **Backend y despliegue:** [`server.py`](server.py), [`run_demo.sh`](run_demo.sh), [`Dockerfile`](Dockerfile), [`requirements.txt`](requirements.txt).
+- **Datos fuera de muestra (post mayo 2025):** [`fetch_live_out_of_sample.py`](fetch_live_out_of_sample.py), [`out_of_sample_input.csv`](out_of_sample_input.csv), [`out_of_sample_results.json`](out_of_sample_results.json), [`out_of_sample_results.js`](out_of_sample_results.js).
+- **Referencia histórica:** [`rebuild_historical_features.py`](rebuild_historical_features.py), [`build_historical_demo.py`](build_historical_demo.py), [`compatible_input_sample.csv`](compatible_input_sample.csv), [`historical_demo_predictions.csv`](historical_demo_predictions.csv), [`historical_demo_preview.json`](historical_demo_preview.json), [`historical_demo_summary.json`](historical_demo_summary.json), [`historical_demo_data.js`](historical_demo_data.js), [`historical_raw_regimes.csv`](historical_raw_regimes.csv), [`historical_validation_feature_matrix.csv.gz`](historical_validation_feature_matrix.csv.gz).
+
+---
+
+## 5. Seguridad, límites y pruebas automáticas
+
+- La carga de `joblib` usa pickle; el servidor carga únicamente `models/best_model_bundle.joblib` del repositorio y no admite bundles subidos por el usuario.
+- La API solo acepta CSV UTF-8 con las 2.200 columnas exactas del catálogo en orden (más `precio_oro` opcional al final), hasta 10 MiB y 5.000 filas, procesado en memoria sin guardar archivos subidos.
+- Suites de verificación:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 presentacion_analitica/Demostracion/.venv/bin/python -m unittest discover -s presentacion_analitica/Demostracion/tests -v
-node --check presentacion_analitica/Demostracion/app.js
+PYTHONDONTWRITEBYTECODE=1 presentacion_analitica/Demostracion/.venv/bin/python -m unittest discover -s presentacion_analitica/tests -v
 ```
-
-`.venv/` está excluido por `Demostracion/.gitignore`. Con autorización del usuario, se descargaron desde PyPI las dependencias fijadas en `requirements.txt`; no se descargaron datos de mercado ni se actualizaron las fuentes históricas. La exportación observó `Pandas4Warning` al usar `.dt.dayofyear`, igual que la función fuente del pipeline; los valores se generaron, pero conviene actualizar la función fuente en un cambio futuro coordinado. Los históricos locales terminan en mayo de 2025, aunque la fecha de ejecución sea posterior. No se modificaron originales, pipeline, fuentes ni bundle.

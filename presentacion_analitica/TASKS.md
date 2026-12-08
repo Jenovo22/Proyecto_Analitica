@@ -5,7 +5,7 @@
 Implementar una plataforma de exploración y presentación analítica basada en las fuentes completas del proyecto, con navegación vertical y resultados trazables, sin alterar los datos ni representar inferencias como hechos.
 
 - Escribir únicamente dentro de `presentacion_analitica/`; no modificar archivos existentes fuera de esa ruta ni intervenir en `resentacion_analitica/`.
-- La plataforma original no usó red ni entrenamiento; para Demostracion se autorizó instalar dependencias desde PyPI en su venv aislado. No entrenar modelos ni crear commits/PR salvo petición expresa.
+- La plataforma base no usa red ni entrenamiento; para `Demostracion/` se autorizó instalar dependencias desde PyPI en su venv aislado y descargar series públicas abiertas para evaluación fuera de muestra, sin reentrenar modelos. No crear commits/PR salvo petición expresa.
 - Ante una operación destructiva, ambigüedad relevante o riesgo para las fuentes, detenerse y consultar antes de continuar: **ask-on-risk**.
 
 ## Tareas
@@ -14,7 +14,7 @@ Implementar una plataforma de exploración y presentación analítica basada en 
 2. [x] **Estructura:** navegación superior y módulos verticales de bases, series, h21 y preprocesamiento.
 3. [x] **Exploración:** implementados nube UMAP, perfiles CHG derivados, filtros combinados, gráficos categóricos, catálogo completo y gráficos y métricas de predicciones.
 4. [ ] **Calidad:** pruebas ordinarias y arnés headless ejecutados; pendiente revisión visual y accesibilidad manual multidispositivo.
-5. [x] **Demostración del clasificador:** enlace visible desde el índice, instrucciones de ejecución local y aviso explícito de que `file://` no activa la API; inferencia real documentada sobre 9.283 filas y límites in-sample preservados.
+5. [x] **Demostración del clasificador:** enlace visible desde el índice; inferencia real disponible tanto directamente en navegador (`file://`/GitHub Pages) mediante motor JS exacto como vía servidor Python (`run_demo.sh` / `Dockerfile`) con descarga de datos reales fuera de muestra (`2025-06-01` a `2026-12-08`).
 
 ## Aceptación y comprobaciones
 
@@ -48,3 +48,9 @@ Implementar una plataforma de exploración y presentación analítica basada en 
 - [x] Matriz presidencial por clasificación anual contemporánea o rezagada y métricas presidenciales guardadas, sin atribución causal.
 - [x] Demostración ficticia de pasos de K-Means, comparación de siete perfiles, acotación temporal UMAP y exportaciones CSV de bases y resultados.
 - [ ] Pendiente revisión visual y de accesibilidad manual, exportaciones de otros módulos, expresiones O y filtro por característica individual; las descargas se verificaron mediante interceptación, no guardando archivos reales.
+
+## Ampliación de la demostración en vivo (diciembre 2026)
+
+- [x] Exportación exacta del modelo a navegador (`export_browser_model.py`, `model_browser.js` y `browser_inference.js`, paridad `0.0` vs `scikit-learn`) e integración de datos históricos embebidos (`historical_demo_data.js`) para funcionamiento sin servidor en `file://`.
+- [x] Obtención automática de datos reales post mayo 2025 (`fetch_live_out_of_sample.py`) desde Yahoo Finance, Datos Abiertos Colombia, BIS SDMX, OECD/DANE y XM Sinergox con cobertura de `2.200/2.200` features (`99,67 %` no nulas).
+- [x] Rediseño de `Demostracion/index.html` priorizando la prueba en vivo con KPIs, `run_demo.sh`, `Dockerfile` y pruebas en `Demostracion/tests/test_out_of_sample_and_browser.py` (21/21 OK en `Demostracion/tests` y 12/12 OK en `presentacion_analitica/tests`).

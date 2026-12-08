@@ -1,45 +1,30 @@
-# Seguimiento: demostración del clasificador con historia local
+# Seguimiento: demostración en vivo y evaluación fuera de muestra
 
 ## Objetivo
 
-Construir una demostración local que ejecute el clasificador guardado sobre datos históricos reconstruidos, sin reentrenar ni afirmar equivalencia hasta verificarla contra el artefacto y sus entradas.
+Disponer de una demostración ejecutable por cualquier usuario (tanto sin servidor en navegador/`file://`/GitHub Pages como con backend Python/Docker), que ejecute el clasificador guardado `models/best_model_bundle.joblib` sin reentrenar y permita evaluarlo con datos reales posteriores al cierre del dataset (`> 2025-05-31`).
 
 ## Alcance y restricciones
 
-- Crear los nuevos recursos bajo `presentacion_analitica/Demostracion/`; integrar un enlace desde la plataforma principal solo si es necesario.
-- No descargar datos de mercado; el alcance usa exclusivamente datos históricos locales. Se descargaron dependencias desde PyPI solo tras autorización explícita y dentro del venv ignorado de esta carpeta.
-- No ejecutar entrenamiento ni modificar el pipeline, fuentes, modelos o dashboard original.
-- Cargar el bundle únicamente desde el artefacto local del repositorio; verificar nombres, orden y número de características antes de inferir.
-- No mostrar resultados como reproducción fiel del walk-forward si los valores difieren o no se demuestra paridad.
+- Trabajar dentro de `presentacion_analitica/Demostracion/` y mantener la plataforma principal sincronizada.
+- No reentrenar el clasificador ni modificar el pipeline, las fuentes originales `data/raw/*` ni `models/best_model_bundle.joblib`.
+- Cargar únicamente el bundle fijo local del repositorio; validar exactamente las 2.200 características del catálogo antes de inferir.
+- No afirmar equivalencia con los bloques walk-forward cuando los estimadores o umbrales difieren; reportar con transparencia la cobertura y las dos referencias de evaluación fuera de muestra.
 
-## Tareas
+## Fase 1: Demostración histórica base
 
-1. [x] Inspeccionar productor, config, catálogo, fuentes y bundle local. Bundle real carga sin warning sklearn; clase HGB, 2200 features exactos en mismo orden de catálogo/imputer, classes `[0,1]`, estimador/imputer ajustados y `n_features_in_=2200`.
-2. [x] Reconstruir row-wise con funciones del pipeline y labels UMAP/KMeans guardados, sin fit/refit; generar matriz de features de 2200 en fechas que coinciden con validación y correr predict + predict_proba sobre el corpus entero, 9.283 filas.
-3. [x] UI local incluye resumen frozen etiquetado como histórico, CSV de salida descargable, sample compatible manual y upload que ejecuta inferencia real localhost; raw CSV arbitrario queda expresamente fuera del contrato.
-4. [x] Outputs incluyen fecha, clase, P(up), ground truth y walk-forward donde coincide; comparación calculada en 1.826 fechas y advertencia de estimador final vs modelos por bloque/in-sample.
-5. [x] Demo enlazada desde `presentacion_analitica/index.html`; aviso distingue apertura `file://` (sin API) del servidor localhost requerido para inferencia real. README padre incluye pasos y enlaces internos.
-6. [x] Mejorar el flujo manual de archivo seleccionado: confirmación visible antes de ejecutar, inferencia real, explicación binaria y precio `precio_oro` inicial por fila; advertir que class=0 no separa caída de igualdad.
-7. [x] Incluir `precio_oro` como columna auxiliar final en la muestra histórica descargable, alineado por fecha con las mismas primeras 50 filas de features.
+1. [x] Inspeccionar productor, config, catálogo, fuentes y bundle local (`HistGradientBoostingClassifier`, 300 árboles, 2.200 features exactas en orden del catálogo/imputer, `classes_=[0,1]`).
+2. [x] Reconstruir row-wise en `rebuild_historical_features.py` con funciones del pipeline y labels UMAP/KMeans guardados sin fit/refit; generar `historical_validation_feature_matrix.csv.gz` (1.826 filas comparables) y ejecutar `predict` + `predict_proba` sobre las 9.283 filas históricas.
+3. [x] Validar contrato estricto de CSV (2.200 columnas + `precio_oro` auxiliar opcional), selector manual sin auto-envío y explicación binaria (`Sube` / `No sube`).
+4. [x] Enlazar la demostración desde `presentacion_analitica/index.html`.
 
-## Criterios de aceptación
+## Fase 2: Datos reales fuera de muestra, ejecución cero-servidor y mejoras de UI (diciembre 2026)
 
-- [x] Bundle y esquema exacto verificados; la matriz de salida se restringe a 1.826 filas comparables para mantener tamaño comprimido en ~25,6 MB. La inferencia se ejecutó en 9.283 fechas.
-- [x] `predict` y `predict_proba` reales ejecutados; training methods llamados: ninguno.
-- [x] Comparación exacta contra 1.826 registros walk-forward: 88,7733% acuerdo de clase, 88,9376% con umbral por fecha, P(up) MAE 0,164665, max delta 0,960776. Las métricas 1.0 contra `y_true` son solo in-sample.
-- [x] Dashboard local y archivos bajo esta carpeta; muestra compatible real se selecciona manualmente, no se auto-adjunta; raw arbitrary CSV no se ofrece como input compatible.
-- [x] Comandos/versiones, advertencia de pickle, snapshot no-live, corpus a mayo 2025 y límites documentados.
-- [x] Subir archivo existente con esquema exacto de 2200 features y mostrar clase/probabilidad como texto/porcentaje, explicación binaria y precio inicial cuando la columna auxiliar opcional `precio_oro` esté disponible.
-- [x] Mantener `model.predict` como fuente de clase sin umbral artificial; no mostrar precio futuro ni clase estable. El bundle no contiene regresor serializado.
-- [x] Confirmar selector manual y no auto-envío; output por fila incluye índice de entrada y precio inicial sin datos del archivo/ruta.
-- [x] Prueba API real con la muestra de 50 filas: HTTP 200, 50 resultados legibles y 50/50 precios auxiliares asignados; segunda carga confirma precio vacío como no disponible.
-- [x] Reconstruir la muestra descargable desde las 50 primeras filas de matriz de validación; validar `fecha` única, join 1:1 con `base_colombia_normalizada.csv`, precio no ausente, 2200 features sin cambios y auxiliar al final.
-- [x] API real con muestra regenerada: comprobar 50 resultados, 50 precios iguales a la fuente por fecha y clases/probabilidades iguales a predicciones precomputadas.
-
-## Ruta y verificación
-
-- Ruta delegada: la reconstrucción implica varias fuentes y artefactos; un único escritor realiza los cambios.
-- TDD/configuración de pruebas del proyecto: no verificada; usar pruebas locales focalizadas sin inventar un runner previo.
-- No se crean commits ni se publica el cambio salvo petición expresa.
-- La serialización Python puede ejecutar código al cargar; el bundle se acepta como artefacto local del proyecto, no se admiten bundles subidos por el usuario.
-- `precio_oro` no está entre las 2200 columnas del catálogo del bundle. Se acepta solo como columna auxiliar final opcional; la documentación de datos no especifica su unidad, por lo que se muestra el valor literal sin unidad.
+1. [x] Crear entorno aislado Python 3.12 (`uv` + `.venv`) con `scikit-learn==1.6.1` exacto y verificar `server.py` + `test_server.py` (17/17 OK).
+2. [x] Implementar `fetch_live_out_of_sample.py`: descarga abierta (`2025-05-01` a `2026-12-08`) desde Yahoo Finance v8 (15 tickers globales + `BZ=F`, `KC=F`, `CIB`, `GC=F`), Datos Abiertos Colombia (`32sa-8pi3` para TRM), BIS SDMX (`WS_CBPOL` para `tipm`), OECD SDMX (`IR3TIB` para `dtf` e IPC DANE `_T`/`CP01` para `inflacion_sin_alimentos`) y XM Sinergox (`DemaReal` y `PrecBolsNaci`), más `dutch_disease.csv` (2025–2026) y proyector KNN congelado de regímenes (`<= 2025-05-31`).
+3. [x] Alcanzar cobertura total de **2.200 / 2.200 features** en vivo (**99,67 %** de celdas no nulas antes del imputer), exportando `out_of_sample_input.csv` (120 filas recientes, ~4,4 MiB), `out_of_sample_results.json` y `out_of_sample_results.js`.
+4. [x] Implementar `export_browser_model.py` (`model_browser.json` / `model_browser.js`, ~750 KB) y `browser_inference.js` con paridad numérica exacta (`0.0` diferencia máxima vs `scikit-learn`) para inferencia 100 % en navegador sin servidor (compatible con `file://` y GitHub Pages).
+5. [x] Generar `historical_demo_data.js` (~17 KB) y traducir encabezados para que la referencia histórica precargada también cargue completa en `file://`.
+6. [x] Actualizar `server.py` (caché de bundle, `/health`, `/fetch-live`, `HOST`/`PORT` por entorno, alias relativos) y crear `run_demo.sh` + `Dockerfile` para despliegue local en un comando o continuo en nube.
+7. [x] Reordenar `index.html` y `app.js` priorizando la sección **1. Prueba en vivo del modelo** como tarjeta protagonista con barra de muestras descargables, KPIs resumen y pastillas de resultado, seguida de **2. Evaluación fuera de muestra** y **3. Referencia histórica precargada**.
+8. [x] Añadir `tests/test_out_of_sample_and_browser.py` y verificar las suites completas (`Demostracion/tests`: 21/21 OK; `presentacion_analitica/tests`: 12/12 OK).

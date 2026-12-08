@@ -53,6 +53,8 @@ ROC-AUC media: 0.948
 ├── dashboard/
 ├── outputs/
 ├── reports/
+├── presentacion_analitica/
+│   └── Demostracion/
 └── docs/
 ```
 
@@ -76,11 +78,27 @@ Ejecutar prueba rápida sin reentrenar:
 python scripts/02_quick_test.py
 ```
 
-Abrir dashboard:
+Abrir dashboard original:
 
 ```bash
 python scripts/04_run_dashboard_server.py
 ```
+
+## Plataforma académica y demostración en vivo
+
+Además del dashboard original, el repositorio incluye la plataforma web autocontenida y la demostración interactiva de inferencia real:
+
+- **Plataforma web:** [presentacion_analitica/index.html](presentacion_analitica/index.html) (explorable directo con `file://`, documentación en [presentacion_analitica/README.md](presentacion_analitica/README.md)).
+- **Demostración en vivo del modelo:** [presentacion_analitica/Demostracion/index.html](presentacion_analitica/Demostracion/index.html) (documentación en [presentacion_analitica/Demostracion/README.md](presentacion_analitica/Demostracion/README.md)).
+  - **Sin servidor (`file://` o GitHub Pages):** ejecuta inferencia exacta en el navegador con el motor JS exportado del mismo `best_model_bundle.joblib` (paridad `0.0` vs `scikit-learn`) e incluye la muestra real fuera de muestra `out_of_sample_input.csv` (`2026`, 120 filas, `2.200/2.200` features alimentadas).
+  - **Con servidor Python local (un comando):**
+
+    ```bash
+    bash presentacion_analitica/Demostracion/run_demo.sh
+    ```
+
+    Luego abre `http://127.0.0.1:8765` (también permite actualizar datos recientes desde Yahoo Finance, Datos Abiertos Colombia, BIS, OECD/DANE y XM Sinergox).
+  - **Con Docker (24/7 en nube):** [presentacion_analitica/Demostracion/Dockerfile](presentacion_analitica/Demostracion/Dockerfile).
 
 ## Cuaderno final
 

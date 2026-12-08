@@ -148,3 +148,10 @@ oro-colombia-regime-ml_FINAL_GITHUB/
 ├── README.md (2.5 KB)
 └── requirements.txt (90 B)
 ```
+
+## Ampliaciones posteriores al corte base
+
+Posteriormente al corte base de 114 archivos descrito arriba se incorporaron dos módulos bajo `presentacion_analitica/`:
+
+- `presentacion_analitica/`: plataforma web académica autocontenida (`index.html`, `extract_data.py`, `data.js`, `presentation_data.js`, `js/`, `tests/`).
+- `presentacion_analitica/Demostracion/`: demostración en vivo del modelo con inferencia exacta tanto en servidor Python/Docker (`server.py`, `run_demo.sh`, `Dockerfile`) como cero-servidor en navegador (`export_browser_model.py`, `model_browser.js`, `browser_inference.js`, `historical_demo_data.js`), además de evaluación real fuera de muestra posterior a mayo de 2025 (`fetch_live_out_of_sample.py`, `out_of_sample_input.csv`, `out_of_sample_results.json`/`js`) y su suite de pruebas (`tests/test_out_of_sample_and_browser.py`).
