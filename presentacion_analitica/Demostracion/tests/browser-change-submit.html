@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Browser test pending</title>
+<body>
+<input id="file" type="file">
+<p id="status"></p><p id="file-name"></p><p id="summary"></p>
+<button id="run" type="button">Run</button>
+<table><tbody id="upload-results"></tbody><tbody id="preview"></tbody></table>
+<script>
+window.fetch = async (url, options) => {
+  if (options?.method === 'POST') {
+    window.submittedFile = options.body;
+    return { ok: true, json: async () => ({ count: 1, rows: [{ row_index: 1, class_explanation: 'Up', probabilities: { '1': 0.75 }, initial_gold_price: null }] }) };
+  }
+  return { ok: true, json: async () => url.includes('summary') ? { inference_rows: 1, historical_corpus_start: 'a', historical_corpus_end: 'b', feature_count: 1, validation_comparison: { bundle_predict_vs_walkforward_calibrated_class_agreement: 1, bundle_vs_walkforward_probability_mae: 0, validation_overlap_rows: 1 } } : [] };
+};
+</script>
+<script src="../app.js"></script>
+<script>
+addEventListener('load', async () => {
+  const input = document.querySelector('#file');
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(['x'], 'sample-input.csv', { type: 'text/csv' }));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change'));
+  if (!document.querySelector('#file-name').textContent.includes('sample-input.csv')) throw new Error('Change did not update the filename');
+  if (document.querySelector('#status').textContent.includes('Ningún archivo')) throw new Error('Change left the no-file state');
+  document.querySelector('#run').click();
+  for (let i = 0; i < 50 && !document.querySelector('#upload-results tr'); i++) await new Promise(resolve => setTimeout(resolve, 10));
+  if (!window.submittedFile || !document.querySelector('#upload-results tr')) throw new Error('Manual submit did not produce a result');
+  document.title = 'BROWSER_TEST_PASS';
+});
+</script>
+</body>
+</html>

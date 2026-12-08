@@ -4,6 +4,19 @@ Abra `presentacion_analitica/index.html` directamente en un navegador moderno co
 
 ## Uso rápido
 
+### Demostración del clasificador
+
+1. Abra la [carpeta Demostracion](Demostracion/) o su [página principal](Demostracion/index.html). La página estática abierta con `file://` permite consultar el contenido, pero **no activa la API ni ejecuta inferencia real**.
+2. Para inferencia real, desde la raíz del repositorio inicie el servidor local según las [instrucciones completas de la demo](Demostracion/README.md):
+
+   ```bash
+   presentacion_analitica/Demostracion/.venv/bin/python presentacion_analitica/Demostracion/server.py
+   ```
+
+3. Con el proceso activo, abra `http://127.0.0.1:8765`. Solo una matriz CSV preprocesada compatible y seleccionada manualmente dispara inferencia en localhost; la página precargada es un resumen histórico congelado.
+
+Las predicciones se calcularon realmente sobre 9.283 filas con el bundle local, sin entrenamiento. El modelo final se ajustó sobre el histórico completo: sus métricas perfectas contra las etiquetas guardadas son **in-sample y no evidencian rendimiento predictivo fuera de muestra**. Consulte la [documentación de la demo](Demostracion/README.md) para resultados, requisitos y límites.
+
 1. En **Bases**, seleccione una fuente y agregue condiciones para combinar varias columnas con **Y**; también puede buscar, ordenar y recorrer páginas. Seleccione la variable y el tipo automático, numérico o categórico para actualizar la gráfica y la estadística.
 2. En **Series**, ajuste variable, rango, transformación y rezago; el laboratorio h21 permite seleccionar cualquier fila. El precio futuro corresponde a la fila 21 posterior, no a 21 días bursátiles.
 3. Explore los perfiles ABS y CHG y seleccione un punto en UMAP o su fecha con teclado. En predicciones, consulte clasificación, magnitud y sus gráficas separadas. El catálogo completo se recorre por páginas.

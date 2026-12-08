@@ -5,7 +5,7 @@
 Implementar una plataforma de exploración y presentación analítica basada en las fuentes completas del proyecto, con navegación vertical y resultados trazables, sin alterar los datos ni representar inferencias como hechos.
 
 - Escribir únicamente dentro de `presentacion_analitica/`; no modificar archivos existentes fuera de esa ruta ni intervenir en `resentacion_analitica/`.
-- No usar la red, entrenar modelos, crear commits ni abrir PR.
+- La plataforma original no usó red ni entrenamiento; para Demostracion se autorizó instalar dependencias desde PyPI en su venv aislado. No entrenar modelos ni crear commits/PR salvo petición expresa.
 - Ante una operación destructiva, ambigüedad relevante o riesgo para las fuentes, detenerse y consultar antes de continuar: **ask-on-risk**.
 
 ## Tareas
@@ -14,6 +14,7 @@ Implementar una plataforma de exploración y presentación analítica basada en 
 2. [x] **Estructura:** navegación superior y módulos verticales de bases, series, h21 y preprocesamiento.
 3. [x] **Exploración:** implementados nube UMAP, perfiles CHG derivados, filtros combinados, gráficos categóricos, catálogo completo y gráficos y métricas de predicciones.
 4. [ ] **Calidad:** pruebas ordinarias y arnés headless ejecutados; pendiente revisión visual y accesibilidad manual multidispositivo.
+5. [x] **Demostración del clasificador:** enlace visible desde el índice, instrucciones de ejecución local y aviso explícito de que `file://` no activa la API; inferencia real documentada sobre 9.283 filas y límites in-sample preservados.
 
 ## Aceptación y comprobaciones
 

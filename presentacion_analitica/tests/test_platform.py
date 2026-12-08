@@ -42,6 +42,13 @@ class SourceTests(unittest.TestCase):
         self.assertAlmostEqual(sum(x==0 for x in returns)/len(returns), float(diag['zero_return_share']))
         self.assertEqual(sum(x>0 for x in returns)+sum(x<0 for x in returns)+sum(x==0 for x in returns), len(returns))
 
+    def test_demo_navigation_and_file_url_api_notice(self):
+        page = (APP / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('href="Demostracion/index.html"', page)
+        self.assertIn('file://', page)
+        self.assertRegex(page, r'file://.{0,180}(?:no inicia|no activa).{0,50}API')
+        self.assertIn('Demostracion/README.md', page)
+
     def test_processed_snapshots_are_exact(self):
         paths = {'features':'catalogs/best_model_features.csv', 'results':'metrics/classification_results.csv',
                  'regimes':'regimes/umap_regimes.csv', 'magnitude':'predictions/magnitude_predictions.csv',

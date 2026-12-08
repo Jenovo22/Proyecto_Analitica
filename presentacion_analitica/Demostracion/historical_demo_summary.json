@@ -1,0 +1,83 @@
+{
+  "generated_at_local": "2026-12-07T12:22:44.572287",
+  "runtime_versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.6.1",
+    "joblib": "1.6.0"
+  },
+  "historical_corpus_start": "2000-01-01",
+  "historical_corpus_end": "2025-05-31",
+  "inference_rows": 9283,
+  "feature_matrix_export_rows": 1826,
+  "feature_count": 2200,
+  "boolean_dummy_features_exported_as_0_1": 17,
+  "feature_order_matches_catalog_and_bundle": true,
+  "feature_missing_cells_before_imputation": 1003020,
+  "model_class": "HistGradientBoostingClassifier",
+  "model_classes": [
+    0,
+    1
+  ],
+  "model_n_features_in": 2200,
+  "imputer_class": "SimpleImputer",
+  "imputer_n_features_in": 2200,
+  "bundle_created_at": "2026-06-17T01:43:35.524588",
+  "bundle_config": {
+    "horizon": 21,
+    "feature_set": "colombia_plus_global_full",
+    "model": "HistGradientBoostingClassifier",
+    "train_window_years": "all",
+    "weight_strategy": "balanced",
+    "mean_threshold": 0.3103407486887806,
+    "mean_balanced_accuracy": 0.8734228782809603,
+    "mean_accuracy": 0.8877165202081129,
+    "mean_roc_auc": 0.9478345930134738,
+    "n_features_final": 2200,
+    "regime_version": "umap_k6_7_structural",
+    "model_file": "best_model_bundle.joblib"
+  },
+  "inference_methods": [
+    "imputer.transform",
+    "model.predict",
+    "model.predict_proba"
+  ],
+  "training_methods_called": [],
+  "reconstruction": {
+    "source_script": "scripts/01_pipeline_completo.py",
+    "source_sections": "add_time_features/add_series_features (606-679), sanitation (682-693), saved regime merge and cluster dummies (981-989), final bundle feature order (2581-2588)",
+    "regime_source": "data/processed/regimes/umap_regimes.csv; labels joined on exact fecha; no UMAP/KMeans fit",
+    "dutch_disease_lags": "local Dutch Disease export lag columns checked against score/class shift(1), retaining its initial 'Sin clasificación' sentinel",
+    "matrix_export": "only rows whose dates intersect best_predictions, to keep the shareable matrix manageable; all 9283 corpus rows were inferred"
+  },
+  "validation_comparison": {
+    "validation_overlap_rows": 1826,
+    "validation_date_start": "2020-05-01",
+    "validation_date_end": "2025-04-30",
+    "bundle_predict_vs_walkforward_calibrated_class_agreement": 0.8877327491785323,
+    "bundle_rethresholded_at_walkforward_threshold_class_agreement": 0.8893756845564075,
+    "bundle_vs_walkforward_probability_mae": 0.16466480318370053,
+    "bundle_vs_walkforward_probability_mean_absolute_difference": 0.16466480318370053,
+    "bundle_vs_walkforward_probability_max_absolute_difference": 0.9607763482464691,
+    "bundle_accuracy_vs_saved_ground_truth_in_sample_diagnostic": 1.0,
+    "bundle_balanced_accuracy_vs_saved_ground_truth_in_sample_diagnostic": 1.0,
+    "bundle_roc_auc_vs_saved_ground_truth_in_sample_diagnostic": 1.0,
+    "caveat": "The final bundle was fitted on the full historical labeled dataset; overlap metrics are in-sample diagnostics, not out-of-sample validation. Walk-forward probabilities/classes use different block estimators and per-block thresholds."
+  },
+  "input_sha256": {
+    "data/raw/base_colombia_normalizada.csv": "15440422630ac9ea71cf1ebd4415345ac2ef29216e8baca0d643cbb575eb0f33",
+    "data/raw/global_market_context_homogenized.csv": "c0230dd50c814ac65321dbdbbb1dba38e2f0ff6d9bc1858792d022916b4ad7c9",
+    "data/raw/dutch_disease.csv": "94536a65ae4be760f37216986397f70883b6ca1b4fc455cefa827159bf1fb738",
+    "data/processed/regimes/umap_regimes.csv": "ed3eb38525671c424ba6fd19804945dffb02e0e11c7ef120e86ba3e9ea2af0db",
+    "data/processed/predictions/best_predictions.csv": "a17572b9c4dd2fdd46526d171b1581739fdcdc0b55f1982e0f3f9de0350f863c",
+    "data/processed/catalogs/best_model_features.csv": "4f0649324c8569ebf7539cd9b73d795dc018cbf07b0443f2b6c859e896310ec0",
+    "models/best_model_bundle.joblib": "c1e3e0c8c54042c2444b415c52937832271722adee4b63952af53cc5fc6429be",
+    "models/best_model_config.json": "58fab6251c67bb0932c8038553d45bafb8b8beae73a6f333bfefc58f335698ec"
+  },
+  "output_sizes_bytes": {
+    "historical_validation_feature_matrix.csv.gz": 25636385,
+    "compatible_input_sample.csv": 1954702,
+    "historical_demo_predictions.csv": 725510
+  }
+}

@@ -1,0 +1,502 @@
+[
+  {
+    "fecha": "2020-05-01",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0004316035,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0004863634,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-02",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.000401013,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0005595991,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-03",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0002830095,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0003517694,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-04",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0002831916,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0003578982,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-05",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0076357925,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0096854733,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-06",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0880765023,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.4254130597,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-07",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.1452941449,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.8814127626,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-08",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9904474124,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.938142961,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-09",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9691393968,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7219220416,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-10",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9865358227,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.8763003834,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-11",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9643626623,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.8949144319,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-12",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9854070096,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9689154401,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-13",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9964915595,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9767527909,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-14",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9973924002,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9940240907,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-15",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9973779974,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9951746592,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-16",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9975548903,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.994982153,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-17",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9974088297,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9950849907,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-18",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9963721126,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.989756062,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-19",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9375686566,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.509569649,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-20",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9949501612,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9871224607,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-21",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9947653349,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.992084739,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-22",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9972772729,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9895286289,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-23",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9972442233,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9930587977,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-24",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9966098328,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.992798327,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-25",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9903509725,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9924020704,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-26",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9852335054,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9814059124,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-27",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9853800711,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9799728157,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-28",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9800770406,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.9794155124,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-05-29",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.002735922,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.002162521,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-30",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0028961098,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0023804954,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-05-31",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0026636163,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0023376216,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-01",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0002126622,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0001337186,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-02",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0002018441,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0001451416,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-03",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0101092244,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0113504069,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-04",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0057705213,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0056927202,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-05",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0056640032,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.028752944,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-06",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0315960596,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.2011869803,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-07",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0216270498,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.1210922122,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-08",
+    "bundle_prediction": 0,
+    "bundle_probability_up": 0.0317052912,
+    "validation_y_true": 0.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.0924630044,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 0
+  },
+  {
+    "fecha": "2020-06-09",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9581196396,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.4765605782,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-10",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9839500666,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.4782543886,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-11",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9893332022,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7311060096,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-12",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9957191695,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7992771327,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-13",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.995914751,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7558101894,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-14",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9953450573,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7378956939,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-15",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9801262148,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.6743287305,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-16",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9953376129,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7793919444,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-17",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.991594933,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 0.0,
+    "validation_probability_up": 0.6407480191,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-18",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9924747016,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.7096331642,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  },
+  {
+    "fecha": "2020-06-19",
+    "bundle_prediction": 1,
+    "bundle_probability_up": 0.9954685347,
+    "validation_y_true": 1.0,
+    "validation_prediction_calibrated": 1.0,
+    "validation_probability_up": 0.8747818802,
+    "validation_threshold": 0.707,
+    "bundle_prediction_at_validation_threshold": 1
+  }
+]
